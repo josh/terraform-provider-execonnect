@@ -1,6 +1,8 @@
 # terraform-provider-execonnect
 
-Terraform provider for managing the endpoints an exe.dev connection publishes. It talks to the execonnect daemon over its local control socket, and each `execonnect_endpoint` maps a name to an upstream URL.
+Terraform provider for managing the endpoints an exe.dev connection publishes. It talks to the [execonnect](https://github.com/boldsoftware/exe.dev/tree/main/execonnect) daemon over its local control socket, and each `execonnect_endpoint` maps a name to an upstream URL. The provider does the same job as `execonnect endpoint add`, `update` and `remove`.
+
+See exe.dev's [External Connections guide](https://exe.dev/docs/integrations-external-connections) for enrolling a connection and how endpoints are reached from exe.dev VMs.
 
 ## Usage
 
