@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"strings"
 )
 
 type client struct {
-	http *http.Client
+	http    *http.Client
+	baseURL string
 }
 
 type endpoint struct {
@@ -27,12 +29,19 @@ type controlResponse struct {
 	} `json:"error"`
 }
 
-func newClient(socket string) *client {
-	return &client{http: &http.Client{Transport: &http.Transport{
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "unix", socket)
-		},
-	}}}
+func newSocketClient(socket string) *client {
+	return &client{
+		http: &http.Client{Transport: &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, "unix", socket)
+			},
+		}},
+		baseURL: "http://unix",
+	}
+}
+
+func newHTTPClient(baseURL string) *client {
+	return &client{http: &http.Client{}, baseURL: strings.TrimSuffix(baseURL, "/")}
 }
 
 func (c *client) list(ctx context.Context) ([]endpoint, error) {
@@ -51,7 +60,7 @@ func (c *client) do(ctx context.Context, method, path string, in any) ([]endpoin
 			return nil, err
 		}
 	}
-	req, err := http.NewRequestWithContext(ctx, method, "http://unix"+path, &body)
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, &body)
 	if err != nil {
 		return nil, err
 	}
